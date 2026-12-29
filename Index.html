@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ecoसार Herbal Shampoo | Nature's Care for Your Hair</title>
+    <link rel="stylesheet" href="Style.css">
+</head>
+<body>
+    <!-- Top Banner -->
+    <div class="top-bar">100% Herbal & Natural Formula • Paraben Free • Sulphate Free</div>
+
+    <!-- Header -->
+    <header>
+        <div class="logo">🌿 Eco<span>सार</span> <small>HERBAL SHAMPOO</small></div>
+        <button class="cart-btn" onclick="toggleCart()">🛒 Cart (<span id="cart-count">0</span>)</button>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <span class="badge">Pure | Safe | Natural</span>
+            <h1>Nature’s Care for Your Hair</h1>
+            <p class="tagline">Healthy Hair • Happy You</p>
+            <p class="subtext">Made with the goodness of Amla, Reetha, Shikakai & Bhringraj for stronger, softer, and shinier hair without harmful chemicals.</p>
+            <a href="#product-section" class="shop-now-btn">Shop Herbal Packs</a>
+        </div>
+        <div class="hero-image">
+            <img src="Theme image.png" alt="Ecoसार Herbal Shampoo">
+        </div>
+    </section>
+
+    <!-- Key Benefits Strip -->
+    <section class="benefits">
+        <div class="benefit-item">🌱 <strong>100% Herbal</strong><br><span>No harmful chemicals</span></div>
+        <div class="benefit-item">💪 <strong>Stronger Hair</strong><br><span>Reduces hair fall</span></div>
+        <div class="benefit-item">✨ <strong>Shinier & Smoother</strong><br><span>Naturally radiant</span></div>
+        <div class="benefit-item">🛡️ <strong>Healthy Scalp</strong><br><span>Fights dandruff</span></div>
+    </section>
+
+    <!-- Products Section -->
+    <section class="products-container" id="product-section">
+        <h2 class="section-title">Choose Your Pack Size</h2>
+        <p class="section-subtitle">Enriched with Amla, Reetha, Shikakai & Bhringraj</p>
+        <div class="products" id="product-list">
+            <!-- Products load via JS -->
+        </div>
+    </section>
+
+    <!-- Shopping Cart Sidebar -->
+    <div id="cart-sidebar" class="cart-sidebar">
+        <div class="cart-header">
+            <h3>Your Shopping Cart</h3>
+            <button onclick="toggleCart()">✖</button>
+        </div>
+        <div id="cart-items"></div>
+        <div class="cart-footer">
+            <h4>Total Amount: ₹<span id="cart-total">0</span></h4>
+            <button class="checkout-btn" onclick="openCheckoutModal()">Proceed to Checkout</button>
+        </div>
+    </div>
+
+    <!-- Amazon/Flipkart Style Checkout & Payment Modal -->
+    <div id="checkout-modal" class="modal hidden">
+        <div class="modal-content checkout-box">
+            <div class="modal-header">
+                <h3 id="checkout-step-title">Step 1 of 2: Delivery Address</h3>
+                <button onclick="closeCheckoutModal()">✖</button>
+            </div>
+
+            <!-- Step 1: Delivery Address -->
+            <form id="address-form" onsubmit="goToPaymentStep(event)">
+                <label>Full Name *</label>
+                <input type="text" id="cust-name" required placeholder="Enter your full name">
+
+                <label>10-Digit Mobile Number *</label>
+                <input type="tel" id="cust-phone" pattern="[0-9]{10}" required placeholder="e.g. 9876543210">
+
+                <div class="row-inputs">
+                    <div>
+                        <label>Pincode *</label>
+                        <input type="text" id="cust-pincode" pattern="[0-9]{6}" required placeholder="e.g. 211001">
+                    </div>
+                    <div>
+                        <label>City / District *</label>
+                        <input type="text" id="cust-city" required placeholder="e.g. Prayagraj">
+                    </div>
+                </div>
+
+                <label>House No., Building, Street, Area *</label>
+                <textarea id="cust-address" rows="2" required placeholder="Complete street address"></textarea>
+
+                <button type="submit" class="primary-checkout-btn">Deliver to this Address ➔</button>
+            </form>
+
+            <!-- Step 2: All Payment Options (Amazon/Flipkart Style) -->
+            <div id="payment-step" class="hidden">
+                <div class="delivery-preview">
+                    <div>
+                        <strong>Delivering to:</strong> <span id="preview-name"></span> (<span id="preview-pincode"></span>)
+                        <p id="preview-addr" style="font-size:0.82rem; color:#555;"></p>
+                    </div>
+                    <button type="button" class="change-btn" onclick="backToAddress()">Change</button>
+                </div>
+
+                <div class="payment-options-list">
+                    <!-- 1. UPI -->
+                    <div class="pay-option selected" onclick="selectPayment('UPI', this)">
+                        <div class="pay-header">
+                            <input type="radio" name="paymode" checked>
+                            <span><strong>UPI</strong> (GPay, PhonePe, Paytm, BHIM, Scan QR)</span>
+                        </div>
+                        <div class="pay-details" id="details-UPI">
+                            <div class="upi-apps">
+                                <span class="upi-pill" onclick="setUpiApp('Google Pay')">GPay</span>
+                                <span class="upi-pill" onclick="setUpiApp('PhonePe')">PhonePe</span>
+                                <span class="upi-pill" onclick="setUpiApp('Paytm')">Paytm</span>
+                                <span class="upi-pill" onclick="setUpiApp('BHIM UPI')">BHIM</span>
+                            </div>
+                            <input type="text" id="upi-id-input" placeholder="Enter UPI ID (e.g. name@okaxis) or select app">
+                        </div>
+                    </div>
+
+                    <!-- 2. Credit / Debit / ATM Card -->
+                    <div class="pay-option" onclick="selectPayment('Card', this)">
+                        <div class="pay-header">
+                            <input type="radio" name="paymode">
+                            <span><strong>Credit / Debit / ATM Card</strong> (Visa, Mastercard, RuPay)</span>
+                        </div>
+                        <div class="pay-details hidden" id="details-Card">
+                            <input type="text" id="card-num" maxlength="19" placeholder="Card Number (XXXX XXXX XXXX XXXX)">
+                            <div class="row-inputs" style="margin-top:8px;">
+                                <input type="text" id="card-exp" maxlength="5" placeholder="MM/YY">
+                                <input type="password" id="card-cvv" maxlength="3" placeholder="CVV">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Wallets -->
+                    <div class="pay-option" onclick="selectPayment('Wallet', this)">
+                        <div class="pay-header">
+                            <input type="radio" name="paymode">
+                            <span><strong>Wallets</strong> (Paytm, PhonePe, Amazon Pay, Mobikwik)</span>
+                        </div>
+                        <div class="pay-details hidden" id="details-Wallet">
+                            <select id="wallet-select">
+                                <option value="Paytm Wallet">Paytm Wallet</option>
+                                <option value="PhonePe Wallet">PhonePe Wallet</option>
+                                <option value="Amazon Pay Balance">Amazon Pay Balance</option>
+                                <option value="Mobikwik Wallet">Mobikwik Wallet</option>
+                                <option value="Freecharge">Freecharge</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 4. Net Banking -->
+                    <div class="pay-option" onclick="selectPayment('NetBanking', this)">
+                        <div class="pay-header">
+                            <input type="radio" name="paymode">
+                            <span><strong>Net Banking</strong> (All Indian Banks)</span>
+                        </div>
+                        <div class="pay-details hidden" id="details-NetBanking">
+                            <select id="bank-select">
+                                <option value="State Bank of India (SBI)">State Bank of India (SBI)</option>
+                                <option value="HDFC Bank">HDFC Bank</option>
+                                <option value="ICICI Bank">ICICI Bank</option>
+                                <option value="Axis Bank">Axis Bank</option>
+                                <option value="Punjab National Bank (PNB)">Punjab National Bank (PNB)</option>
+                                <option value="Kotak Mahindra Bank">Kotak Mahindra Bank</option>
+                                <option value="Bank of Baroda">Bank of Baroda</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 5. EMI & Pay Later -->
+                    <div class="pay-option" onclick="selectPayment('PayLater', this)">
+                        <div class="pay-header">
+                            <input type="radio" name="paymode">
+                            <span><strong>EMI / Pay Later</strong> (Simpl, LazyPay, Amazon Pay Later)</span>
+                        </div>
+                        <div class="pay-details hidden" id="details-PayLater">
+                            <select id="paylater-select">
+                                <option value="Amazon Pay Later">Amazon Pay Later</option>
+                                <option value="Flipkart Pay Later">Flipkart Pay Later</option>
+                                <option value="Simpl Pay Later">Simpl Pay Later</option>
+                                <option value="LazyPay">LazyPay</option>
+                                <option value="No Cost EMI (Credit Card)">No Cost EMI (Credit Card)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 6. Cash on Delivery -->
+                    <div class="pay-option" onclick="selectPayment('COD', this)">
+                        <div class="pay-header">
+                            <input type="radio" name="paymode">
+                            <span><strong>Cash on Delivery (COD) / Pay on Delivery</strong></span>
+                        </div>
+                        <div class="pay-details hidden" id="details-COD">
+                            <p style="font-size:0.85rem; color:#2d6a4f;">Pay via Cash or Scan UPI QR at your doorstep when your Ecoसार parcel arrives.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Price Summary -->
+                <div class="price-breakdown">
+                    <div><span>Items Total:</span><span>₹<span id="summary-subtotal">0</span></span></div>
+<div><span>Delivery Fee:</span><span id="delivery-fee-display" style="font-weight:bold;">FREE</span></div>
+
+                    <div class="grand-total"><span>Order Total:</span><span>₹<span id="modal-total">0</span></span></div>
+                </div>
+
+                <button type="button" class="place-order-final-btn" id="final-pay-btn" onclick="completePaymentOrder()">Pay ₹<span id="btn-pay-amt">0</span> & Place Order</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Hair Assistant Chatbot -->
+    <div class="ai-widget">
+        <button class="ai-toggle" onclick="toggleChat()">🤖 Ecoसार Hair Expert</button>
+        <div id="chat-box" class="chat-box hidden">
+            <div class="chat-header">
+                <span>Ecoसार AI Hair Expert</span>
+                <button onclick="toggleChat()">✖</button>
+            </div>
+            <div id="chat-messages" class="chat-messages">
+                <div class="bot-msg">Namaste! Welcome to Ecoसार Herbal Hair Care. Tell me about your hair concern or ask which pack size (100ml, 200ml, 500ml) suits you best!</div>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="user-input" placeholder="Ask about hairfall, dandruff..." onkeypress="handleKeyPress(event)">
+                <button onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <h3>🌿 Ecoसार Herbal Shampoo</h3>
+                <p>Goodness of Herbs, Glow of Nature. Because your hair deserves the best — Naturally!</p>
+            </div>
+            <div class="footer-contact">
+                <h4>Contact & Orders</h4>
+                <p>📞 WhatsApp / Call: <a href="https://wa.me" target="_blank">+91 79058 85948</a></p>
+                <p>✉️ Email: <a href="mailto:swetatiwari729@gmail.com">swetatiwari729@gmail.com</a></p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2026 Ecoसार Herbal Care. All Rights Reserved.
+        </div>
+    </footer>
+
+    <script src="Script.js"></script>
+</body>
+</html>
