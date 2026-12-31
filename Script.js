@@ -29,59 +29,93 @@ const products = [
         image: "Ecosaar herbal Shampoo 500ml.png"
     }
 ];
+// Cart ko localStorage 
+let cart = JSON.parse(localStorage.getItem("ecosaar_cart")) || [];
 
-let cart = [];
+function saveCart() {
+    localStorage.setItem("ecosaar_cart", JSON.stringify(cart));
+}
 
-// Render Products
+// Render Products 
 const productList = document.getElementById("product-list");
-products.forEach(p => {
-    productList.innerHTML += `
-        <div class="card">
-            <div>
-                <img src="${p.image}" alt="${p.name}">
-                <span class="size-badge">${p.size}</span>
-                <h3>${p.name}</h3>
-                <p>${p.desc}</p>
-            </div>
-            <div>
-                <span class="price">₹${p.price}</span>
-                <button class="add-btn" onclick="addToCart(${p.id})">Add to Cart</button>
-            </div>
+productList.innerHTML = products.map(p => `
+    <div class="card">
+        <div>
+            <img src="${p.image}" alt="${p.name}">
+            <span class="size-badge">${p.size}</span>
+            <h3>${p.name}</h3>
+            <p>${p.desc}</p>
         </div>
-    `;
-});
+        <div>
+            <span class="price">₹${p.price}</span>
+            <button class="add-btn" onclick="addToCart(${p.id})">Add to Cart</button>
+        </div>
+    </div>
+`).join("");
 
 function addToCart(id) {
-    const item = products.find(p => p.id === id);
+    const product = products.find(p => p.id === id);
+    if (!product) return;
+
+    const existing = cart.find(item => item.id === id);
+    if (existing) {
+        existing.qty += 1;
+    } else {
+        cart.push({ ...product, qty: 1 });
+    }
+    saveCart();
+    updateCart();
+}
+
+function changeQty(id, delta) {
+    const item = cart.find(i => i.id === id);
     if (!item) return;
-    cart.push(item);
+
+    item.qty += delta;
+    if (item.qty <= 0) {
+        cart = cart.filter(i => i.id !== id);
+    }
+    saveCart();
+    updateCart();
+}
+
+function removeItem(id) {
+    cart = cart.filter(i => i.id !== id);
+    saveCart();
     updateCart();
 }
 
 function updateCart() {
-    document.getElementById("cart-count").innerText = cart.length;
+    const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
+    const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+    document.getElementById("cart-count").innerText = totalCount;
+    document.getElementById("cart-total").innerText = totalAmount;
+
     const cartItems = document.getElementById("cart-items");
-    cartItems.innerHTML = "";
-    let total = 0;
+    if (cart.length === 0) {
+        cartItems.innerHTML = `<p class="empty-cart">Your cart is empty.</p>`;
+        return;
+    }
 
-    cart.forEach((item, index) => {
-        total += item.price;
-        cartItems.innerHTML += `
-            <div class="cart-item">
-                <span>${item.name}</span>
-                <span>₹${item.price} <button onclick="removeItem(${index})" style="color:red;border:none;background:none;cursor:pointer;margin-left:5px;">✖</button></span>
+    cartItems.innerHTML = cart.map(item => `
+        <div class="cart-item">
+            <div class="cart-item-info">
+                <strong>${item.name}</strong>
+                <span>₹${item.price} × ${item.qty} = ₹${item.price * item.qty}</span>
             </div>
-        `;
-    });
-
-    document.getElementById("cart-total").innerText = total;
+            <div class="qty-controls">
+                <button onclick="changeQty(${item.id}, -1)">-</button>
+                <span>${item.qty}</span>
+                <button onclick="changeQty(${item.id}, 1)">+</button>
+                <button class="remove-btn" onclick="removeItem(${item.id})">✖</button>
+            </div>
+        </div>
+    `).join("");
 }
 
-function removeItem(index) {
-    cart.splice(index, 1);
-    updateCart();
-}
 
+updateCart();
 function toggleCart() {
     document.getElementById("cart-sidebar").classList.toggle("open");
 }
