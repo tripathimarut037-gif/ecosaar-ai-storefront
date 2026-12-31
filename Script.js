@@ -29,7 +29,7 @@ const products = [
         image: "Ecosaar herbal Shampoo 500ml.png"
     }
 ];
-// Cart ko localStorage 
+// Cart  localStorage 
 let cart = JSON.parse(localStorage.getItem("ecosaar_cart")) || [];
 
 function saveCart() {
